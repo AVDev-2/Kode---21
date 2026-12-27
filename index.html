@@ -1,363 +1,135 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Код 21 — Интерактивный переводчик</title>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --surface: #151c2c;
-      --surface-light: #1e293b;
-      --border: #2e3b52;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --accent: #10b981;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-    }
-    .container {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      max-width: 540px;
-      width: 100%;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    .title-group h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      background: linear-gradient(90deg, #60a5fa, #34d399);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .title-group p {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    .badge {
-      background: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-    }
-    .tab {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 10px;
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .tab.active {
-      background: var(--surface-light);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-    textarea {
-      width: 100%;
-      min-height: 96px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 16px;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    textarea:focus {
-      border-color: var(--primary);
-    }
-    .result-box {
-      margin-top: 16px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      position: relative;
-    }
-    .result-text {
-      font-size: 18px;
-      font-weight: 600;
-      word-break: break-word;
-      min-height: 28px;
-      color: #f8fafc;
-      line-height: 1.5;
-    }
-    .result-placeholder {
-      color: #475569;
-      font-weight: 400;
-      font-size: 15px;
-    }
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    .sum-pill {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-    }
-    .btn {
-      background: var(--surface-light);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .btn:hover { background: #283548; }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: white;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .breakdown {
-      margin-top: 16px;
-      background: var(--surface-light);
-      border-radius: 12px;
-      padding: 12px;
-      display: none;
-    }
-    .breakdown-title {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .chip b { color: #60a5fa; }
-    .chip span { color: #34d399; font-weight: 700; }
-    .accordion {
-      margin-top: 16px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-    }
-    .acc-btn {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      padding: 4px 0;
-    }
-    .acc-btn:hover { color: var(--text); }
-    .table-grid {
-      display: none;
-      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .table-grid.open { display: grid; }
-    .cell {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px;
-      text-align: center;
-      font-size: 13px;
-    }
-    .cell strong { color: #60a5fa; margin-right: 4px; }
-    .cell span { color: var(--text-muted); }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Код 21 — Переводчик</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
+  .app { background: #1e293b; border: 1px solid #334155; border-radius: 18px; max-width: 500px; width: 100%; padding: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 22px; color: #38bdf8; }
+  .badge { background: #0284c7; color: #fff; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .tabs { display: flex; background: #0f172a; padding: 4px; border-radius: 12px; margin-bottom: 14px; gap: 4px; }
+  .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-weight: 600; cursor: pointer; }
+  .tab.active { background: #334155; color: #fff; }
+  textarea { width: 100%; height: 90px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; color: #fff; font-size: 16px; resize: vertical; outline: none; }
+  textarea:focus { border-color: #38bdf8; }
+  .res-box { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-top: 12px; }
+  .res-text { font-size: 18px; font-weight: 600; min-height: 26px; word-break: break-word; color: #f8fafc; }
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e293b; }
+  .sum { color: #34d399; font-weight: bold; font-size: 14px; }
+  .btn { background: #334155; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-left: 6px; }
+  .btn-blue { background: #0284c7; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chip { background: #0f172a; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 12px; }
+  .chip b { color: #38bdf8; }
+  .chip span { color: #34d399; font-weight: bold; }
+  .key-btn { width: 100%; margin-top: 16px; background: #0f172a; border: 1px solid #334155; color: #94a3b8; padding: 10px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+  .grid { display: none; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; margin-top: 10px; }
+  .grid.open { display: grid; }
+  .cell { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 6px; text-align: center; font-size: 13px; }
+  .cell b { color: #38bdf8; margin-right: 4px; }
+</style>
 </head>
 <body>
-
-<div class="container">
-  <div class="header">
-    <div class="title-group">
-      <h1>КОД 21</h1>
-      <p>Формула: (N ÷ 3) + остаток</p>
-    </div>
-    <div class="badge">МЕМ 2027</div>
+<div class="app">
+  <div class="top">
+    <h1>🔐 КОД 21</h1>
+    <span class="badge">МЕМ 2027</span>
   </div>
-
   <div class="tabs">
-    <button class="tab active" id="tab-enc" onclick="setMode('encode')">🔒 Зашифровать</button>
-    <button class="tab" id="tab-dec" onclick="setMode('decode')">🔓 Расшифровать</button>
+    <button class="tab active" id="tEnc" onclick="setMode('enc')">Зашифровать</button>
+    <button class="tab" id="tDec" onclick="setMode('dec')">Расшифровать</button>
   </div>
-
-  <label id="input-label" for="inputText">Введи текст на русском</label>
-  <textarea id="inputText" placeholder="Например: Привет" oninput="process()"></textarea>
-
-  <div class="result-box">
-    <label id="output-label">Результат шифрования</label>
-    <div class="result-text" id="outputText">
-      <span class="result-placeholder">Здесь мгновенно появится результат...</span>
-    </div>
-
-    <div class="stats-bar">
-      <div class="sum-pill" id="sumBadge">Сумма целых: 0</div>
-      <div class="actions">
-        <button class="btn" onclick="clearAll()">Очистить</button>
-        <button class="btn btn-primary" id="copyBtn" onclick="copyResult()">Копировать</button>
+  <textarea id="inp" placeholder="Введи русский текст (например: Привет)..." oninput="run()"></textarea>
+  <div class="res-box">
+    <div class="res-text" id="out">Здесь появится результат...</div>
+    <div class="bar">
+      <div class="sum" id="sum">Сумма целых: 0</div>
+      <div>
+        <button class="btn" onclick="clr()">Очистить</button>
+        <button class="btn btn-blue" id="cp" onclick="copy()">Копировать</button>
       </div>
     </div>
   </div>
-
-  <div class="breakdown" id="breakdownBox">
-    <div class="breakdown-title">Пошаговый разбор букв:</div>
-    <div class="chips" id="chipsContainer"></div>
-  </div>
-
-  <div class="accordion">
-    <button class="acc-btn" onclick="toggleTable()">
-      <span>📖 Таблица-ключ всего алфавита (33 буквы)</span>
-      <span id="accIcon">▼</span>
-    </button>
-    <div class="table-grid" id="alphabetGrid"></div>
-  </div>
+  <div class="chips" id="chips"></div>
+  <button class="key-btn" onclick="toggleGrid()">📖 Таблица-ключ (33 буквы)</button>
+  <div class="grid" id="grid"></div>
 </div>
-
 <script>
-  const alphabet = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-  let currentMode = "encode";
-  let lastResult = "";
+  const abc = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+  let mode = "enc", resStr = "";
 
-  // Заполняем таблицу-ключ при загрузке
-  const grid = document.getElementById("alphabetGrid");
-  for (let i = 0; i < alphabet.length; i++) {
-    const n = i + 1;
-    const q = Math.floor(n / 3);
-    const r = n % 3;
-    const code = `${q + r}.${r}`;
-    const div = document.createElement("div");
-    div.className = "cell";
-    div.innerHTML = `<strong>${alphabet[i]}</strong><span>${code}</span>`;
-    grid.appendChild(div);
+  const grid = document.getElementById("grid");
+  for (let i = 0; i < abc.length; i++) {
+    let n = i + 1, q = Math.floor(n / 3), r = n % 3;
+    grid.innerHTML += `<div class="cell"><b>${abc[i]}</b>${q + r}.${r}</div>`;
   }
 
-  function setMode(mode) {
-    currentMode = mode;
-    document.getElementById("tab-enc").classList.toggle("active", mode === "encode");
-    document.getElementById("tab-dec").classList.toggle("active", mode === "decode");
-
-    const inputEl = document.getElementById("inputText");
-    if (mode === "encode") {
-      document.getElementById("input-label").innerText = "Введи текст на русском";
-      document.getElementById("output-label").innerText = "Результат шифрования";
-      inputEl.placeholder = "Например: Привет";
-    } else {
-      document.getElementById("input-label").innerText = "Вставь шифр (формат 7.2 — 6.0 / 4.1)";
-      document.getElementById("output-label").innerText = "Расшифрованный текст";
-      inputEl.placeholder = "Например: 7.2 — 6.0 — 4.1 — 1.0 — 2.0 — 8.2";
-    }
-    process();
+  function setMode(m) {
+    mode = m;
+    document.getElementById("tEnc").classList.toggle("active", m === "enc");
+    document.getElementById("tDec").classList.toggle("active", m === "dec");
+    document.getElementById("inp").placeholder = m === "enc"
+      ? "Введи русский текст (например: Привет)..."
+      : "Вставь код (например: 7.2 — 6.0 — 4.1 — 1.0 — 2.0 — 8.2)...";
+    run();
   }
 
-  function process() {
-    const raw = document.getElementById("inputText").value;
-    const outEl = document.getElementById("outputText");
-    const sumEl = document.getElementById("sumBadge");
-    const breakdownBox = document.getElementById("breakdownBox");
-    const chipsEl = document.getElementById("chipsContainer");
+  function run() {
+    const val = document.getElementById("inp").value;
+    const out = document.getElementById("out"), sumEl = document.getElementById("sum"), chips = document.getElementById("chips");
+    chips.innerHTML = "";
+    if (!val.trim()) { out.innerText = "Здесь появится результат..."; sumEl.innerText = "Сумма целых: 0"; resStr = ""; return; }
 
-    chipsEl.innerHTML = "";
-
-    if (!raw.trim()) {
-      outEl.innerHTML = '<span class="result-placeholder">Здесь мгновенно появится результат...</span>';
-      sumEl.innerText = "Сумма целых: 0";
-      breakdownBox.style.display = "none";
-      lastResult = "";
-      return;
-    }
-
-    if (currentMode === "encode") {
-      const upper = raw.toUpperCase().trim();
-      const words = upper.split(/\s+/);
-      let totalSum = 0;
-      let hasChips = false;
-
-      const encodedWords = words.map(word => {
-        const codes = [];
-        for (let ch of word) {
-          const idx = alphabet.indexOf(ch);
+    let total = 0;
+    if (mode === "enc") {
+      const words = val.toUpperCase().trim().split(/\s+/);
+      resStr = words.map(w => {
+        let arr = [];
+        for (let ch of w) {
+          let idx = abc.indexOf(ch);
           if (idx !== -1) {
-            const n = idx + 1;
-            const q = Math.floor(n / 3);
-            const r = n % 3;
-            </script>
+            let n = idx + 1, q = Math.floor(n / 3), r = n % 3, h = q + r, c = `${h}.${r}`;
+            total += h; arr.push(c);
+            chips.innerHTML += `<div class="chip"><b>${ch}</b> (${n}) → <span>${c}</span></div>`;
+          }
+        }
+        return arr.join(" — ");
+      }).filter(Boolean).join(" / ");
+    } else {
+      const words = val.trim().split("/");
+      resStr = words.map(w => {
+        let txt = "";
+        for (let tok of w.trim().split(/[\s—-]+/)) {
+          if (tok.includes(".")) {
+            let [h, t] = tok.split(".").map(Number);
+            if (!isNaN(h) && !isNaN(t) && t >= 0 && t <= 2) {
+              let n = (h - t) * 3 + t;
+              if (n >= 1 && n <= 33) {
+                let ch = abc[n - 1]; txt += ch; total += h;
+                chips.innerHTML += `<div class="chip"><span>${tok}</span> → <b>${ch}</b> (${n})</div>`;
+              }
+            }
+          }
+        }
+        return txt;
+      }).filter(Boolean).join(" ");
+    }
+    out.innerText = resStr || "Не удалось распознать";
+    sumEl.innerText = `Сумма целых: ${total}`;
+  }
+
+  function clr() { document.getElementById("inp").value = ""; run(); }
+  function copy() {
+    if (!resStr) return;
+    navigator.clipboard.writeText(resStr);
+    const b = document.getElementById("cp"); b.innerText = "Готово! ✓";
+    setTimeout(() => b.innerText = "Копировать", 1500);
+  }
+  function toggleGrid() { document.getElementById("grid").classList.toggle("open"); }
+</script>
 </body>
 </html>
-
