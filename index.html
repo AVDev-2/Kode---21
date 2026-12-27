@@ -808,4 +808,763 @@
       }
 
       .subtitle {
+              </div>
+    </div>
+    <button class="icon-btn" id="helpBtn" title="Справка" aria-label="Справка">?</button>
+  </header>
+
+  <!-- СПРАВКА -->
+  <div class="drawer" id="helpDrawer">
+    <div class="drawer-inner">
+      <div class="drawer-content help-content">
+        <h3 id="helpTitle">Как работает «Код 21»</h3>
+        <div id="helpBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПЕРЕКЛЮЧАТЕЛИ ЯЗЫКА И РЕЖИМА -->
+  <div class="controls">
+    <div class="segmented" id="langSeg">
+      <button data-lang="ru" class="active">RU</button>
+      <button data-lang="en">EN</button>
+    </div>
+    <div class="segmented" id="modeSeg">
+      <button data-mode="classic" class="active">Код 21</button>
+      <button data-mode="pro">Код 21 Pro ⚡</button>
+    </div>
+  </div>
+
+  <!-- ПАНЕЛЬ СЕКРЕТНОГО КЛЮЧА -->
+  <div class="key-panel" id="keyPanel">
+    <div class="key-panel-inner">
+      <div class="key-panel-content">
+        <label class="key-label" id="keyLabel" for="keyInput">Секретный ключ</label>
+        <div class="key-row">
+          <input type="text" id="keyInput" autocomplete="off" spellcheck="false" placeholder="Например: МАРС">
+          <button class="icon-btn" id="randomKeyBtn" title="Случайный ключ" aria-label="Случайный ключ">🎲</button>
+          <button class="icon-btn" id="toggleKeyVis" title="Показать / скрыть ключ" aria-label="Показать / скрыть ключ">👁️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- НАПРАВЛЕНИЕ -->
+  <div class="direction-row">
+    <div class="segmented" id="dirSeg">
+      <button data-dir="encrypt" class="active" id="encBtn">Зашифровать</button>
+      <button data-dir="decrypt" id="decBtn">Расшифровать</button>
+    </div>
+    <button class="icon-btn swap-btn" id="swapBtn" title="Поменять направление" aria-label="Поменять направление">⇅</button>
+  </div>
+
+  <!-- ПОЛЕ ВВОДА -->
+  <div class="field-wrap">
+    <textarea id="input" spellcheck="false" autocomplete="off" placeholder="Введите текст для шифрования…"></textarea>
+    <span class="char-count" id="charCount">0 симв.</span>
+    <button class="paste-btn" id="pasteBtn">📋 Вставить</button>
+  </div>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <div class="result-block">
+    <div class="result-head">
+      <span class="result-label" id="resultLabel">Результат</span>
+      <span class="badge" id="sumBadge">Сумма целых: 0</span>
+    </div>
+    <div class="result-body empty" id="result">Здесь появится результат…</div>
+    <div class="result-actions">
+      <button class="btn" id="clearBtn">Очистить</button>
+      <button class="btn primary" id="copyBtn">Копировать</button>
+    </div>
+  </div>
+
+  <!-- ЧИПСЫ -->
+  <div class="chips" id="chips"></div>
+
+  <!-- ТАБЛИЦА-КЛЮЧ -->
+  <div class="key-table-section" id="keyTableSection">
+    <button class="drawer-toggle" id="keyTableToggle">
+      <span>Таблица-ключ</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="key-table-wrap">
+      <div class="key-table-inner">
+        <div class="key-table" id="keyTable"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    'use strict';
+
+    /* ============================================================
+       1. АЛФАВИТЫ И ДАННЫЕ
+       ============================================================ */
+    const ALPHABETS = {
+      ru: 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',
+      en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    };
+
+    const RANDOM_KEYS = {
+      ru: ['МАРС', 'КОСМОС', 'ТИТАН', 'ВЕТЕР', 'ОКЕАН', 'ЗВЕЗДА'],
+      en: ['MARS', 'COSMOS', 'TITAN', 'OCEAN', 'PHOENIX', 'ORBIT']
+    };
+
+    const TEXTS = {
+      ru: {
+        subtitle: 'Авторский шифр · N = 3Q + R',
+        helpTitle: 'Как работает «Код 21»',
+        helpBody:
+          '<p><b>Код 21</b> — авторский шифр, в котором каждая буква превращается в пару чисел <b>H.R</b>.</p>' +
+          '<p>Формула: <code>N = 3Q + R</code>, где <b>N</b> — порядковый номер буквы в алфавите, <b>Q</b> — целое частное от деления N на 3, <b>R</b> — остаток (0, 1 или 2). «Голова» <b>H = Q + R</b>, а код буквы записывается как <code>H.R</code>.</p>' +
+          '<p>Название «Код 21» родилось из первого примера: сумма «голов» трёх букв составила <b>9 + 7 + 5 = 21</b>.</p>' +
+          '<p>Режим <b>Pro ⚡</b> добавляет полиалфавитный сдвиг: буквы секретного ключа превращаются в числовые сдвиги, которые по очереди прибавляются к номерам букв по кругу алфавита. Один и тот же текст с разными ключами даёт разные шифры.</p>',
+        keyLabel: 'Секретный ключ',
+        keyPlaceholder: 'Например: МАРС',
+        randomKeyTitle: 'Случайный ключ',
+        toggleVisTitle: 'Показать / скрыть ключ',
+        encrypt: 'Зашифровать',
+        decrypt: 'Расшифровать',
+        swapTitle: 'Поменять направление',
+        inputPlaceholderEnc: 'Введите текст для шифрования…',
+        inputPlaceholderDec: 'Вставьте шифр, например: 1.1 — 1.0 — 1.2',
+        paste: '📋 Вставить',
+        chars: '{n} симв.',
+        resultLabel: 'Результат',
+        sumBadge: 'Сумма целых: {n}',
+        emptyResult: 'Здесь появится результат…',
+        clear: 'Очистить',
+        copy: 'Копировать',
+        copied: 'Готово! ✓',
+        keyTableToggle: 'Таблица-ключ'
+      },
+      en: {
+        subtitle: 'Custom cipher · N = 3Q + R',
+        helpTitle: 'How “Code 21” works',
+        helpBody:
+          '<p><b>Code 21</b> is a custom cipher where each letter becomes a pair of numbers <b>H.R</b>.</p>' +
+          '<p>Formula: <code>N = 3Q + R</code>, where <b>N</b> is the letter’s index in the alphabet, <b>Q</b> is the integer quotient of N divided by 3, <b>R</b> is the remainder (0, 1 or 2). The “head” is <b>H = Q + R</b>, and the letter’s code is written as <code>H.R</code>.</p>' +
+          '<p>The name “Code 21” came from the first example: the sum of the heads of three letters was <b>9 + 7 + 5 = 21</b>.</p>' +
+          '<p><b>Pro ⚡</b> mode adds a polyalphabetic shift: letters of the secret key become numeric shifts, added one by one to letter indices around the alphabet. The same text with different keys yields different ciphers.</p>',
+        keyLabel: 'Secret key',
+        keyPlaceholder: 'For example: MARS',
+        randomKeyTitle: 'Random key',
+        toggleVisTitle: 'Show / hide key',
+        encrypt: 'Encrypt',
+        decrypt: 'Decrypt',
+        swapTitle: 'Swap direction',
+        inputPlaceholderEnc: 'Enter text to encrypt…',
+        inputPlaceholderDec: 'Paste a cipher, e.g.: 1.1 — 1.0 — 1.2',
+        paste: '📋 Paste',
+        chars: '{n} chars',
+        resultLabel: 'Result',
+        sumBadge: 'Sum of heads: {n}',
+        emptyResult: 'The result will appear here…',
+        clear: 'Clear',
+        copy: 'Copy',
+        copied: 'Done! ✓',
+        keyTableToggle: 'Key table'
+      }
+    };
+
+    /* ============================================================
+       2. СОСТОЯНИЕ
+       ============================================================ */
+    const state = {
+      lang: 'ru',
+      mode: 'classic',
+      direction: 'encrypt',
+      key: '',
+      keyVisible: true,
+      result: '',
+      chips: []
+    };
+
+    /* ============================================================
+       3. ССЫЛКИ НА DOM
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+
+    const appEl        = $('app');
+    const subtitleEl   = $('subtitle');
+    const helpBtn      = $('helpBtn');
+    const helpDrawer   = $('helpDrawer');
+    const helpTitleEl  = $('helpTitle');
+    const helpBodyEl   = $('helpBody');
+
+    const langSeg      = $('langSeg');
+    const modeSeg      = $('modeSeg');
+    const dirSeg       = $('dirSeg');
+
+    const keyPanel     = $('keyPanel');
+    const keyLabel     = $('keyLabel');
+    const keyInputEl   = $('keyInput');
+    const randomKeyBtn = $('randomKeyBtn');
+    const toggleKeyVis = $('toggleKeyVis');
+
+    const swapBtn      = $('swapBtn');
+    const encBtn       = $('encBtn');
+    const decBtn       = $('decBtn');
+
+    const inputEl      = $('input');
+    const charCountEl  = $('charCount');
+    const pasteBtn     = $('pasteBtn');
+
+    const resultLabel  = $('resultLabel');
+    const sumBadgeEl   = $('sumBadge');
+    const resultEl     = $('result');
+    const clearBtn     = $('clearBtn');
+    const copyBtn      = $('copyBtn');
+
+    const chipsEl      = $('chips');
+
+    const keyTableSection = $('keyTableSection');
+    const keyTableToggle  = $('keyTableToggle');
+    const keyTableEl      = $('keyTable');
+
+    /* ============================================================
+       4. УТИЛИТЫ
+       ============================================================ */
+    function vibrate(ms) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (e) { /* ignore */ }
+      }
+    }
+
+    function getAlphabet() {
+      return ALPHABETS[state.lang];
+    }
+
+    function getM() {
+      return getAlphabet().length;
+    }
+
+    function getShifts(key, lang) {
+      const alpha = ALPHABETS[lang];
+      const shifts = [];
+      if (!key) return shifts;
+      const upper = String(key).toUpperCase();
+      for (let i = 0; i < upper.length; i++) {
+        const ch = upper[i];
+        const idx = alpha.indexOf(ch);
+        if (idx >= 0) shifts.push(idx + 1);
+      }
+      return shifts;
+    }
+
+    function encodeNumber(N) {
+      const Q = Math.floor(N / 3);
+      const R = N % 3;
+      const H = Q + R;
+      return { Q, R, H, code: H + '.' + R };
+        }
+      
+/* ============================================================
+   5. ШИФРОВАНИЕ
+   ============================================================ */
+function encryptText(text, lang, mode, key) {
+  const alpha = ALPHABETS[lang];
+  const M = alpha.length;
+  const shifts = getShifts(key, lang);
+  const useShift = (mode === 'pro' && shifts.length > 0);
+
+  let keyIdx = 0;
+  let sum = 0;
+  const chips = [];
+  const outWords = [];
+
+  const words = text.split(/\s+/).filter(function (w) { return w.length > 0; });
+
+  for (let wi = 0; wi < words.length; wi++) {
+    const word = words[wi];
+    const codes = [];
+
+    for (let ci = 0; ci < word.length; ci++) {
+      const ch = word[ci];
+      const upper = ch.toUpperCase();
+      const idx = alpha.indexOf(upper);
+      if (idx < 0) continue;
+
+      const origN = idx + 1;
+      let N = origN;
+      let K = 0;
+
+      if (useShift) {
+        K = shifts[keyIdx % shifts.length];
+        N = ((origN + K - 1) % M) + 1;
+      }
+
+      const enc = encodeNumber(N);
+      codes.push(enc.code);
+      sum += enc.H;
+
+      chips.push({
+        dir: 'enc',
+        letter: upper,
+        origN: origN,
+        K: K,
+        N: N,
+        H: enc.H,
+        R: enc.R,
+        pro: useShift
+      });
+
+      keyIdx++;
+    }
+
+    if (codes.length > 0) {
+      outWords.push(codes.join(' — '));
+    }
+  }
+
+  return {
+    result: outWords.join(' / '),
+    sum: sum,
+    chips: chips
+  };
+}
+
+/* ============================================================
+   6. РАСШИФРОВКА
+   ============================================================ */
+function decryptText(text, lang, mode, key) {
+  const alpha = ALPHABETS[lang];
+  const M = alpha.length;
+  const shifts = getShifts(key, lang);
+  const useShift = (mode === 'pro' && shifts.length > 0);
+
+  let keyIdx = 0;
+  let sum = 0;
+  const chips = [];
+  const outWords = [];
+
+  const words = text.split('/')
+    .map(function (w) { return w.trim(); })
+    .filter(function (w) { return w.length > 0; });
+
+  for (let wi = 0; wi < words.length; wi++) {
+    const word = words[wi];
+    const tokens = word.split(/[\s—-]+/).filter(function (t) { return t.length > 0; });
+
+    let outWord = '';
+
+    for (let ti = 0; ti < tokens.length; ti++) {
+      const tok = tokens[ti];
+      const m = tok.match(/^(\d+)\.(\d+)$/);
+      if (!m) continue;
+
+      const H = parseInt(m[1], 10);
+      const R = parseInt(m[2], 10);
+
+      if (isNaN(H) || isNaN(R)) continue;
+      if (R < 0 || R > 2) continue;
+
+      const shiftedN = (H - R) * 3 + R;
+      if (shiftedN < 1 || shiftedN > M) continue;
+
+      let N = shiftedN;
+      let K = 0;
+
+      if (useShift) {
+        K = shifts[keyIdx % shifts.length];
+        N = ((shiftedN - K - 1 + M * 10) % M) + 1;
+      }
+
+      const letter = alpha[N - 1];
+      outWord += letter;
+      sum += H;
+
+      chips.push({
+        dir: 'dec',
+        letter: letter,
+        origN: null,
+        shiftedN: shiftedN,
+        K: K,
+        N: N,
+        H: H,
+        R: R,
+        pro: useShift
+      });
+
+      keyIdx++;
+    }
+
+    if (outWord.length > 0) {
+      outWords.push(outWord);
+    }
+  }
+
+  return {
+    result: outWords.join(' '),
+    sum: sum,
+    chips: chips
+  };
+}
+
+/* ============================================================
+   7. ОТРИСОВКА ЧИПСОВ
+   ============================================================ */
+const MAX_CHIPS = 160;
+
+function renderChips(chips) {
+  chipsEl.innerHTML = '';
+
+  if (!chips || chips.length === 0) return;
+
+  const limit = Math.min(chips.length, MAX_CHIPS);
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < limit; i++) {
+    const c = chips[i];
+    const el = document.createElement('span');
+    el.className = 'chip';
+    el.style.animationDelay = Math.min(i * 22, 420) + 'ms';
+
+    if (c.dir === 'enc') {
+      if (c.pro) {
+        el.innerHTML =
+          '<b class="c-letter">' + c.letter + '</b>' +
+          '<span class="c-math">(' + c.origN + '+' + c.K + '→' + c.N + ')</span>' +
+          '<span class="c-arrow">→</span>' +
+          '<b class="c-code">' + c.H + '.' + c.R + '</b>';
+      } else {
+        el.innerHTML =
+          '<b class="c-letter">' + c.letter + '</b>' +
+          '<span class="c-math">(' + c.origN + ')</span>' +
+          '<span class="c-arrow">→</span>' +
+          '<b class="c-code">' + c.H + '.' + c.R + '</b>';
+      }
+    } else {
+      if (c.pro) {
+        el.innerHTML =
+          '<b class="c-code">' + c.H + '.' + c.R + '</b>' +
+          '<span class="c-arrow">→</span>' +
+          '<b class="c-letter">' + c.letter + '</b>' +
+          '<span class="c-math">(' + c.shiftedN + '-' + c.K + '→' + c.N + ')</span>';
+      } else {
+        el.innerHTML =
+          '<b class="c-code">' + c.H + '.' + c.R + '</b>' +
+          '<span class="c-arrow">→</span>' +
+          '<b class="c-letter">' + c.letter + '</b>' +
+          '<span class="c-math">(' + c.N + ')</span>';
+      }
+    }
+
+    frag.appendChild(el);
+  }
+
+  if (chips.length > MAX_CHIPS) {
+    const more = document.createElement('span');
+    more.className = 'chip';
+    more.style.animationDelay = '420ms';
+    more.innerHTML = '<span class="c-math">+' + (chips.length - MAX_CHIPS) + '…</span>';
+    frag.appendChild(more);
+  }
+
+  chipsEl.appendChild(frag);
+}
+
+/* ============================================================
+   8. ТАБЛИЦА-КЛЮЧ
+   ============================================================ */
+function renderKeyTable() {
+  const alpha = getAlphabet();
+  keyTableEl.innerHTML = '';
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < alpha.length; i++) {
+    const N = i + 1;
+    const enc = encodeNumber(N);
+
+    const cell = document.createElement('div');
+    cell.className = 'key-cell';
+    cell.innerHTML =
+      '<span class="kc-letter">' + alpha[i] + '</span>' +
+      '<span class="kc-code">' + enc.code + '</span>';
+
+    frag.appendChild(cell);
+  }
+
+  keyTableEl.appendChild(frag);
+        }
+    
+      /* ============================================================
+         9. СТАТИЧЕСКИЕ ТЕКСТЫ
+         ============================================================ */
+      function applyStaticTexts() {
+        const t = TEXTS[state.lang];
+
+        document.documentElement.lang = state.lang;
+
+        subtitleEl.textContent = t.subtitle;
+        helpBtn.title = t.helpTitle;
+        helpBtn.setAttribute('aria-label', t.helpTitle);
+        helpTitleEl.textContent = t.helpTitle;
+        helpBodyEl.innerHTML = t.helpBody;
+
+        keyLabel.textContent = t.keyLabel;
+        keyInputEl.placeholder = t.keyPlaceholder;
+        randomKeyBtn.title = t.randomKeyTitle;
+        randomKeyBtn.setAttribute('aria-label', t.randomKeyTitle);
+        toggleKeyVis.title = t.toggleVisTitle;
+        toggleKeyVis.setAttribute('aria-label', t.toggleVisTitle);
+
+        encBtn.textContent = t.encrypt;
+        decBtn.textContent = t.decrypt;
+        swapBtn.title = t.swapTitle;
+        swapBtn.setAttribute('aria-label', t.swapTitle);
+
+        inputEl.placeholder = (state.direction === 'encrypt')
+          ? t.inputPlaceholderEnc
+          : t.inputPlaceholderDec;
+
+        pasteBtn.textContent = t.paste;
+        resultLabel.textContent = t.resultLabel;
+        clearBtn.textContent = t.clear;
+        copyBtn.textContent = t.copy;
+
+        keyTableToggle.firstElementChild.textContent = t.keyTableToggle;
+
+        const sumText = t.sumBadge.replace('{n}', '0');
+        if (sumBadgeEl.textContent.indexOf(':') === -1) {
+          sumBadgeEl.textContent = sumText;
+        }
+      }
+
+      /* ============================================================
+         10. ГЛАВНОЕ ОБНОВЛЕНИЕ
+         ============================================================ */
+      function update() {
+        const t = TEXTS[state.lang];
+        const value = inputEl.value;
+
+        charCountEl.textContent = t.chars.replace('{n}', value.length);
+
+        let res, sum, chips;
+
+        if (state.direction === 'encrypt') {
+          const out = encryptText(value, state.lang, state.mode, state.key);
+          res = out.result;
+          sum = out.sum;
+          chips = out.chips;
+        } else {
+          const out = decryptText(value, state.lang, state.mode, state.key);
+          res = out.result;
+          sum = out.sum;
+          chips = out.chips;
+        }
+
+        state.result = res;
+        state.chips = chips;
+
+        if (res) {
+          resultEl.textContent = res;
+          resultEl.classList.remove('empty');
+        } else {
+          resultEl.textContent = t.emptyResult;
+          resultEl.classList.add('empty');
+        }
+
+        sumBadgeEl.textContent = t.sumBadge.replace('{n}', sum);
+
+        renderChips(chips);
+      }
+
+      /* ============================================================
+         11. ПЕРЕКЛЮЧАТЕЛИ
+         ============================================================ */
+      function syncSegmented(container, attr, value) {
+        const buttons = container.querySelectorAll('button');
+        for (let i = 0; i < buttons.length; i++) {
+          buttons[i].classList.toggle('active', buttons[i].dataset[attr] === value);
+        }
+      }
+
+      function setLang(lang) {
+        if (state.lang === lang) return;
+        state.lang = lang;
+        syncSegmented(langSeg, 'lang', lang);
+        renderKeyTable();
+        applyStaticTexts();
+        update();
+      }
+
+      function setMode(mode) {
+        if (state.mode === mode) return;
+        state.mode = mode;
+        syncSegmented(modeSeg, 'mode', mode);
+        appEl.classList.toggle('pro', mode === 'pro');
+        keyPanel.classList.toggle('open', mode === 'pro');
+        update();
+      }
+
+      function setDirection(dir) {
+        if (state.direction === dir) return;
+        state.direction = dir;
+        syncSegmented(dirSeg, 'dir', dir);
+        applyStaticTexts();
+        update();
+      }
+
+      /* ============================================================
+         12. ОБРАБОТЧИКИ СОБЫТИЙ
+         ============================================================ */
+      langSeg.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        vibrate(8);
+        setLang(btn.dataset.lang);
+      });
+
+      modeSeg.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        vibrate(8);
+        setMode(btn.dataset.mode);
+      });
+
+      dirSeg.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        vibrate(8);
+        setDirection(btn.dataset.dir);
+      });
+
+      swapBtn.addEventListener('click', function () {
+        vibrate(12);
+        const res = state.result;
+        if (res) {
+          inputEl.value = res;
+        }
+        const newDir = (state.direction === 'encrypt') ? 'decrypt' : 'encrypt';
+        state.direction = newDir;
+        syncSegmented(dirSeg, 'dir', newDir);
+        applyStaticTexts();
+        update();
+      });
+
+      keyInputEl.addEventListener('input', function () {
+        state.key = keyInputEl.value;
+        update();
+      });
+
+      randomKeyBtn.addEventListener('click', function () {
+        const list = RANDOM_KEYS[state.lang];
+        const k = list[Math.floor(Math.random() * list.length)];
+        keyInputEl.value = k;
+        state.key = k;
+        vibrate(10);
+        update();
+      });
+
+      toggleKeyVis.addEventListener('click', function () {
+        const isPassword = keyInputEl.type === 'password';
+        keyInputEl.type = isPassword ? 'text' : 'password';
+        toggleKeyVis.classList.toggle('active', !isPassword);
+        vibrate(8);
+      });
+
+      inputEl.addEventListener('input', function () {
+        update();
+      });
+
+      pasteBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (txt) {
+            if (typeof txt === 'string') {
+              inputEl.value = txt;
+              update();
+              vibrate(10);
+            }
+          }).catch(function () {
+            inputEl.focus();
+          });
+        } else {
+          inputEl.focus();
+        }
+      });
+
+      clearBtn.addEventListener('click', function () {
+        inputEl.value = '';
+        state.result = '';
+        vibrate(8);
+        update();
+        inputEl.focus();
+      });
+
+      let copyTimer = null;
+      copyBtn.addEventListener('click', function () {
+        const txt = state.result;
+        if (!txt) return;
+
+        const t = TEXTS[state.lang];
+
+        function showDone() {
+          copyBtn.textContent = t.copied;
+          copyBtn.classList.add('done');
+          vibrate(12);
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () {
+            copyBtn.textContent = t.copy;
+            copyBtn.classList.remove('done');
+          }, 1400);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(showDone).catch(function () {
+            fallbackCopy(txt, showDone);
+          });
+        } else {
+          fallbackCopy(txt, showDone);
+        }
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok && onSuccess) onSuccess();
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      helpBtn.addEventListener('click', function () {
+        const willOpen = !helpDrawer.classList.contains('open');
+        helpDrawer.classList.toggle('open', willOpen);
+        helpBtn.classList.toggle('active', willOpen);
+        vibrate(8);
+      });
+
+      keyTableToggle.addEventListener('click', function () {
+        keyTableSection.classList.toggle('open');
+        vibrate(8);
+      });
+
+      /* ============================================================
+         13. ИНИЦИАЛИЗАЦИЯ
+         ============================================================ */
+      function init() {
+        renderKeyTable();
+        applyStaticTexts();
+        update();
+      }
+
+      init();
+
+    })();
+  </script>
+</body>
+</html>
+    
    
