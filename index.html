@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Код 21 — Переводчик</title>
+<title>Код 21 — Переводчик (RU / EN)</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
   .app { background: #1e293b; border: 1px solid #334155; border-radius: 18px; max-width: 500px; width: 100%; padding: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   h1 { margin: 0; font-size: 22px; color: #38bdf8; }
+  .lang-switch { display: flex; background: #0f172a; padding: 3px; border-radius: 10px; border: 1px solid #334155; }
+  .lang-btn { background: transparent; border: none; color: #94a3b8; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+  .lang-btn.active { background: #0284c7; color: #fff; }
   .tabs { display: flex; background: #0f172a; padding: 4px; border-radius: 12px; margin-bottom: 14px; gap: 4px; }
   .tab { flex: 1; padding: 10px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-weight: 600; cursor: pointer; }
   .tab.active { background: #334155; color: #fff; }
@@ -35,52 +38,122 @@
 <body>
 <div class="app">
   <div class="top">
-    <h1>🔐 КОД 21</h1>
+    <h1 id="titleTxt">🔐 КОД 21</h1>
+    <div class="lang-switch">
+      <button class="lang-btn active" id="lRu" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" id="lEn" onclick="setLang('en')">EN</button>
+    </div>
   </div>
   <div class="tabs">
     <button class="tab active" id="tEnc" onclick="setMode('enc')">Зашифровать</button>
     <button class="tab" id="tDec" onclick="setMode('dec')">Расшифровать</button>
   </div>
-  <textarea id="inp" placeholder="Введи русский текст (например: Привет)..." oninput="run()"></textarea>
+  <textarea id="inp" oninput="run()"></textarea>
   <div class="res-box">
-    <div class="res-text" id="out">Здесь появится результат...</div>
+    <div class="res-text" id="out"></div>
     <div class="bar">
-      <div class="sum" id="sum">Сумма целых: 0</div>
+      <div class="sum" id="sum"></div>
       <div>
-        <button class="btn" onclick="clr()">Очистить</button>
+        <button class="btn" id="clrBtn" onclick="clr()">Очистить</button>
         <button class="btn btn-blue" id="cp" onclick="copy()">Копировать</button>
       </div>
     </div>
   </div>
   <div class="chips" id="chips"></div>
-  <button class="key-btn" onclick="toggleGrid()">📖 Таблица-ключ (33 буквы)</button>
+  <button class="key-btn" id="keyBtn" onclick="toggleGrid()"></button>
   <div class="grid" id="grid"></div>
 </div>
 <script>
-  const abc = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-  let mode = "enc", resStr = "";
+  const alphabets = {
+    ru: "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",
+    en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  };
 
-  const grid = document.getElementById("grid");
-  for (let i = 0; i < abc.length; i++) {
-    let n = i + 1, q = Math.floor(n / 3), r = n % 3;
-    grid.innerHTML += `<div class="cell"><b>${abc[i]}</b>${q + r}.${r}</div>`;
+  const ui = {
+    ru: {
+      title: "🔐 КОД 21",
+      enc: "Зашифровать",
+      dec: "Расшифровать",
+      phEnc: "Введи русский текст (например: Привет)...",
+      phDec: "Вставь код (например: 7.2 — 6.0 — 4.1 — 1.0 — 2.0 — 8.2)...",
+      wait: "Здесь появится результат...",
+      err: "Не удалось распознать",
+      sum: "Сумма целых: ",
+      clr: "Очистить",
+      cp: "Копировать",
+      copied: "Готово! ✓",
+      key: "📖 Таблица-ключ (33 буквы)"
+    },
+    en: {
+      title: "🔐 CODE 21",
+      enc: "Encode",
+      dec: "Decode",
+      phEnc: "Enter English text (e.g. Hello)...",
+      phDec: "Paste code (e.g. 4.2 — 3.2 — 4.0 — 4.0 — 5.0)...",
+      wait: "Result will appear here...",
+      err: "Could not recognize",
+      sum: "Integer sum: ",
+      clr: "Clear",
+      cp: "Copy",
+      copied: "Copied! ✓",
+      key: "📖 Key Table (26 letters)"
+    }
+  };
+
+  let lang = "ru", mode = "enc", resStr = "";
+
+  function buildGrid() {
+    const abc = alphabets[lang];
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    for (let i = 0; i < abc.length; i++) {
+      let n = i + 1, q = Math.floor(n / 3), r = n % 3;
+      grid.innerHTML += `<div class="cell"><b>${abc[i]}</b>${q + r}.${r}</div>`;
+    }
+  }
+
+  function setLang(l) {
+    lang = l;
+    document.getElementById("lRu").classList.toggle("active", l === "ru");
+    document.getElementById("lEn").classList.toggle("active", l === "en");
+    const t = ui[lang];
+    document.getElementById("titleTxt").innerText = t.title;
+    document.getElementById("tEnc").innerText = t.enc;
+    document.getElementById("tDec").innerText = t.dec;
+    document.getElementById("clrBtn").innerText = t.clr;
+    document.getElementById("cp").innerText = t.cp;
+    document.getElementById("keyBtn").innerText = t.key;
+    updatePlaceholder();
+    buildGrid();
+    run();
   }
 
   function setMode(m) {
     mode = m;
     document.getElementById("tEnc").classList.toggle("active", m === "enc");
     document.getElementById("tDec").classList.toggle("active", m === "dec");
-    document.getElementById("inp").placeholder = m === "enc"
-      ? "Введи русский текст (например: Привет)..."
-      : "Вставь код (например: 7.2 — 6.0 — 4.1 — 1.0 — 2.0 — 8.2)...";
+    updatePlaceholder();
     run();
   }
 
+  function updatePlaceholder() {
+    const t = ui[lang];
+    document.getElementById("inp").placeholder = mode === "enc" ? t.phEnc : t.phDec;
+  }
+
   function run() {
+    const abc = alphabets[lang];
+    const t = ui[lang];
     const val = document.getElementById("inp").value;
     const out = document.getElementById("out"), sumEl = document.getElementById("sum"), chips = document.getElementById("chips");
     chips.innerHTML = "";
-    if (!val.trim()) { out.innerText = "Здесь появится результат..."; sumEl.innerText = "Сумма целых: 0"; resStr = ""; return; }
+
+    if (!val.trim()) {
+      out.innerText = t.wait;
+      sumEl.innerText = t.sum + "0";
+      resStr = "";
+      return;
+    }
 
     let total = 0;
     if (mode === "enc") {
@@ -103,10 +176,10 @@
         let txt = "";
         for (let tok of w.trim().split(/[\s—-]+/)) {
           if (tok.includes(".")) {
-            let [h, t] = tok.split(".").map(Number);
-            if (!isNaN(h) && !isNaN(t) && t >= 0 && t <= 2) {
-              let n = (h - t) * 3 + t;
-              if (n >= 1 && n <= 33) {
+            let [h, tail] = tok.split(".").map(Number);
+            if (!isNaN(h) && !isNaN(tail) && tail >= 0 && tail <= 2) {
+              let n = (h - tail) * 3 + tail;
+              if (n >= 1 && n <= abc.length) {
                 let ch = abc[n - 1]; txt += ch; total += h;
                 chips.innerHTML += `<div class="chip"><span>${tok}</span> → <b>${ch}</b> (${n})</div>`;
               }
@@ -116,18 +189,22 @@
         return txt;
       }).filter(Boolean).join(" ");
     }
-    out.innerText = resStr || "Не удалось распознать";
-    sumEl.innerText = `Сумма целых: ${total}`;
+    out.innerText = resStr || t.err;
+    sumEl.innerText = t.sum + total;
   }
 
   function clr() { document.getElementById("inp").value = ""; run(); }
   function copy() {
     if (!resStr) return;
     navigator.clipboard.writeText(resStr);
-    const b = document.getElementById("cp"); b.innerText = "Готово! ✓";
-    setTimeout(() => b.innerText = "Копировать", 1500);
+    const b = document.getElementById("cp");
+    b.innerText = ui[lang].copied;
+    setTimeout(() => b.innerText = ui[lang].cp, 1500);
   }
   function toggleGrid() { document.getElementById("grid").classList.toggle("open"); }
+
+  setLang("ru");
 </script>
 </body>
 </html>
+
