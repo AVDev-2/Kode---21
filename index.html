@@ -3,100 +3,357 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Код 21 — Шифратор и Дешифратор</title>
+  <title>Код 21 — Интерактивный переводчик</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 20px; margin: 0; }
-    .card { background: #1e293b; max-width: 500px; width: 100%; padding: 24px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-    h1 { margin-top: 0; font-size: 24px; text-align: center; color: #38bdf8; }
-    p.sub { text-align: center; color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
-    textarea { width: 100%; height: 100px; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 10px; padding: 12px; font-size: 16px; box-sizing: border-box; resize: vertical; }
-    .btns { display: flex; gap: 10px; margin: 14px 0; }
-    button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-    .btn-enc { background: #0284c7; color: white; }
-    .btn-enc:hover { background: #0369a1; }
-    .btn-dec { background: #10b981; color: white; }
-    .btn-dec:hover { background: #059669; }
-    .btn-copy { background: #334155; color: #e2e8f0; margin-top: 10px; width: 100%; }
-    .btn-copy:hover { background: #475569; }
-    .sum { margin-top: 10px; font-size: 14px; color: #38bdf8; font-weight: bold; text-align: right; }
+    :root {
+      --bg: #0b0f19;
+      --surface: #151c2c;
+      --surface-light: #1e293b;
+      --border: #2e3b52;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 540px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: var(--surface-light);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 16px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea:focus {
+      border-color: var(--primary);
+    }
+    .result-box {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      position: relative;
+    }
+    .result-text {
+      font-size: 18px;
+      font-weight: 600;
+      word-break: break-word;
+      min-height: 28px;
+      color: #f8fafc;
+      line-height: 1.5;
+    }
+    .result-placeholder {
+      color: #475569;
+      font-weight: 400;
+      font-size: 15px;
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .sum-pill {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover { background: #283548; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .breakdown {
+      margin-top: 16px;
+      background: var(--surface-light);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+    .breakdown-title {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip b { color: #60a5fa; }
+    .chip span { color: #34d399; font-weight: 700; }
+    .accordion {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .acc-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .acc-btn:hover { color: var(--text); }
+    .table-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .table-grid.open { display: grid; }
+    .cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .cell strong { color: #60a5fa; margin-right: 4px; }
+    .cell span { color: var(--text-muted); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🔐 КОД 21</h1>
-    <p class="sub">Официальный переводчик мема 2027</p>
-    <textarea id="input" placeholder="Введи русский текст или шифр (например: 9.2 — 7.0 — 5.2)..."></textarea>
-    <div class="btns">
-      <button class="btn-enc" onclick="encode()">Зашифровать</button>
-      <button class="btn-dec" onclick="decode()">Расшифровать</button>
+
+<div class="container">
+  <div class="header">
+    <div class="title-group">
+      <h1>КОД 21</h1>
+      <p>Формула: (N ÷ 3) + остаток</p>
     </div>
-    <textarea id="output" readonly placeholder="Здесь появится результат..."></textarea>
-    <div class="sum" id="sumDisplay"></div>
-    <button class="btn-copy" onclick="copyText()">Скопировать результат</button>
+    <div class="badge">МЕМ 2027</div>
   </div>
 
-  <script>
-    const alphabet = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+  <div class="tabs">
+    <button class="tab active" id="tab-enc" onclick="setMode('encode')">🔒 Зашифровать</button>
+    <button class="tab" id="tab-dec" onclick="setMode('decode')">🔓 Расшифровать</button>
+  </div>
 
-    function encode() {
-      const text = document.getElementById("input").value.toUpperCase().trim();
-      if (!text) return;
+  <label id="input-label" for="inputText">Введи текст на русском</label>
+  <textarea id="inputText" placeholder="Например: Привет" oninput="process()"></textarea>
+
+  <div class="result-box">
+    <label id="output-label">Результат шифрования</label>
+    <div class="result-text" id="outputText">
+      <span class="result-placeholder">Здесь мгновенно появится результат...</span>
+    </div>
+
+    <div class="stats-bar">
+      <div class="sum-pill" id="sumBadge">Сумма целых: 0</div>
+      <div class="actions">
+        <button class="btn" onclick="clearAll()">Очистить</button>
+        <button class="btn btn-primary" id="copyBtn" onclick="copyResult()">Копировать</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="breakdown" id="breakdownBox">
+    <div class="breakdown-title">Пошаговый разбор букв:</div>
+    <div class="chips" id="chipsContainer"></div>
+  </div>
+
+  <div class="accordion">
+    <button class="acc-btn" onclick="toggleTable()">
+      <span>📖 Таблица-ключ всего алфавита (33 буквы)</span>
+      <span id="accIcon">▼</span>
+    </button>
+    <div class="table-grid" id="alphabetGrid"></div>
+  </div>
+</div>
+
+<script>
+  const alphabet = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+  let currentMode = "encode";
+  let lastResult = "";
+
+  // Заполняем таблицу-ключ при загрузке
+  const grid = document.getElementById("alphabetGrid");
+  for (let i = 0; i < alphabet.length; i++) {
+    const n = i + 1;
+    const q = Math.floor(n / 3);
+    const r = n % 3;
+    const code = `${q + r}.${r}`;
+    const div = document.createElement("div");
+    div.className = "cell";
+    div.innerHTML = `<strong>${alphabet[i]}</strong><span>${code}</span>`;
+    grid.appendChild(div);
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById("tab-enc").classList.toggle("active", mode === "encode");
+    document.getElementById("tab-dec").classList.toggle("active", mode === "decode");
+
+    const inputEl = document.getElementById("inputText");
+    if (mode === "encode") {
+      document.getElementById("input-label").innerText = "Введи текст на русском";
+      document.getElementById("output-label").innerText = "Результат шифрования";
+      inputEl.placeholder = "Например: Привет";
+    } else {
+      document.getElementById("input-label").innerText = "Вставь шифр (формат 7.2 — 6.0 / 4.1)";
+      document.getElementById("output-label").innerText = "Расшифрованный текст";
+      inputEl.placeholder = "Например: 7.2 — 6.0 — 4.1 — 1.0 — 2.0 — 8.2";
+    }
+    process();
+  }
+
+  function process() {
+    const raw = document.getElementById("inputText").value;
+    const outEl = document.getElementById("outputText");
+    const sumEl = document.getElementById("sumBadge");
+    const breakdownBox = document.getElementById("breakdownBox");
+    const chipsEl = document.getElementById("chipsContainer");
+
+    chipsEl.innerHTML = "";
+
+    if (!raw.trim()) {
+      outEl.innerHTML = '<span class="result-placeholder">Здесь мгновенно появится результат...</span>';
+      sumEl.innerText = "Сумма целых: 0";
+      breakdownBox.style.display = "none";
+      lastResult = "";
+      return;
+    }
+
+    if (currentMode === "encode") {
+      const upper = raw.toUpperCase().trim();
+      const words = upper.split(/\s+/);
       let totalSum = 0;
-      const words = text.split(/\s+/);
+      let hasChips = false;
+
       const encodedWords = words.map(word => {
         const codes = [];
-        for (let char of word) {
-          const idx = alphabet.indexOf(char);
+        for (let ch of word) {
+          const idx = alphabet.indexOf(ch);
           if (idx !== -1) {
             const n = idx + 1;
             const q = Math.floor(n / 3);
             const r = n % 3;
-            const head = q + r;
-            totalSum += head;
-            codes.push(`${head}.${r}`);
-          }
-        }
-        return codes.join(" — ");
-      }).filter(w => w.length > 0);
-
-      document.getElementById("output").value = encodedWords.join(" / ");
-      document.getElementById("sumDisplay").innerText = "Сумма целых частей: " + totalSum;
-    }
-
-    function decode() {
-      const codeText = document.getElementById("input").value.trim();
-      if (!codeText) return;
-      const words = codeText.split("/");
-      const decodedWords = words.map(word => {
-        const parts = word.trim().split(/[\s—-]+/);
-        let res = "";
-        for (let part of parts) {
-          if (part.includes(".")) {
-            const [headStr, tailStr] = part.split(".");
-            const head = parseInt(headStr, 10);
-            const tail = parseInt(tailStr, 10);
-            if (!isNaN(head) && !isNaN(tail)) {
-              const n = (head - tail) * 3 + tail;
-              if (n >= 1 && n <= 33) {
-                res += alphabet[n - 1];
-              }
-            }
-          }
-        }
-        return res;
-      });
-
-      document.getElementById("output").value = decodedWords.join(" ");
-      document.getElementById("sumDisplay").innerText = "";
-    }
-
-    function copyText() {
-      const out = document.getElementById("output");
-      if (!out.value) return;
-      out.select();
-      navigator.clipboard.writeText(out.value);
-      alert("Скопировано в буфер обмена!");
-    }
-  </script>
-</body>
-</html>
