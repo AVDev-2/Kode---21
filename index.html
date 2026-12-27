@@ -249,4 +249,34 @@ function update(){
  sb.textContent=t.sb.replace('{n}',o.sum);
  renderChips(o.chips);
 }
-function sync(cont,attr,val){cont.queryS
+function sync(cont,attr,val){cont.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset[attr]===val))}
+function setLang(l){if(S.lang===l)return;S.lang=l;sync(ls,'l',l);renderTable();applyTexts();update()}
+function setMode(m){if(S.mode===m)return;S.mode=m;sync(ms,'m',m);app.classList.toggle('pro',m==='pro');kp.classList.toggle('open',m==='pro');update()}
+function setDir(d){if(S.dir===d)return;S.dir=d;sync(ds,'d',d);applyTexts();update()}
+ls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vib(8);setLang(b.dataset.l)});
+ms.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vib(8);setMode(b.dataset.m)});
+ds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vib(8);setDir(b.dataset.d)});
+sw.addEventListener('click',()=>{vib(12);if(S.res)inp.value=S.res;const nd=S.dir==='encrypt'?'decrypt':'encrypt';S.dir=nd;sync(ds,'d',nd);applyTexts();update()});
+ki.addEventListener('input',()=>{S.key=ki.value;update()});
+rk.addEventListener('click',()=>{const l=RK[S.lang],k=l[Math.floor(Math.random()*l.length)];ki.value=k;S.key=k;vib(10);update()});
+tv.addEventListener('click',()=>{const p=ki.type==='password';ki.type=p?'text':'password';tv.classList.toggle('on',!p);vib(8)});
+inp.addEventListener('input',update);
+pst.addEventListener('click',()=>{
+ if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{if(typeof t==='string'){inp.value=t;update();vib(10)}}).catch(()=>inp.focus())}
+ else inp.focus();
+});
+cl.addEventListener('click',()=>{inp.value='';S.res='';vib(8);update();inp.focus()});let ct=null;
+cp2.addEventListener('click',()=>{
+ if(!S.res)return;const t=T[S.lang];
+ function done(){cp2.textContent=t.dn;cp2.classList.add('dn');vib(12);if(ct)clearTimeout(ct);ct=setTimeout(()=>{cp2.textContent=t.cp;cp2.classList.remove('dn')},1400)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(S.res).then(done).catch(()=>fb(S.res,done))}
+ else fb(S.res,done);
+});
+function fb(txt,cb){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);if(ok&&cb)cb()}catch(e){}}
+hb.addEventListener('click',()=>{const o=!hd.classList.contains('open');hd.classList.toggle('open',o);hb.classList.toggle('on',o);vib(8)});
+ktt.addEventListener('click',()=>{kts.classList.toggle('open');vib(8)});
+renderTable();applyTexts();update();
+})();
+</script>
+</body>
+</html>
