@@ -1567,4 +1567,280 @@ function renderKeyTable() {
 </body>
 </html>
     
+      /* ============================================================
+         9. СТАТИЧЕСКИЕ ТЕКСТЫ
+         ============================================================ */
+      function applyStaticTexts() {
+        const t = TEXTS[state.lang];
+
+        document.documentElement.lang = state.lang;
+
+        subtitleEl.textContent = t.subtitle;
+        helpBtn.title = t.helpTitle;
+        helpBtn.setAttribute('aria-label', t.helpTitle);
+        helpTitleEl.textContent = t.helpTitle;
+        helpBodyEl.innerHTML = t.helpBody;
+
+        keyLabel.textContent = t.keyLabel;
+        keyInputEl.placeholder = t.keyPlaceholder;
+        randomKeyBtn.title = t.randomKeyTitle;
+        randomKeyBtn.setAttribute('aria-label', t.randomKeyTitle);
+        toggleKeyVis.title = t.toggleVisTitle;
+        toggleKeyVis.setAttribute('aria-label', t.toggleVisTitle);
+
+        encBtn.textContent = t.encrypt;
+        decBtn.textContent = t.decrypt;
+        swapBtn.title = t.swapTitle;
+        swapBtn.setAttribute('aria-label', t.swapTitle);
+
+        inputEl.placeholder = (state.direction === 'encrypt')
+          ? t.inputPlaceholderEnc
+          : t.inputPlaceholderDec;
+
+        pasteBtn.textContent = t.paste;
+        resultLabel.textContent = t.resultLabel;
+        clearBtn.textContent = t.clear;
+        copyBtn.textContent = t.copy;
+
+        keyTableToggle.firstElementChild.textContent = t.keyTableToggle;
+
+        const sumText = t.sumBadge.replace('{n}', '0');
+        if (sumBadgeEl.textContent.indexOf(':') === -1) {
+          sumBadgeEl.textContent = sumText;
+        }
+      }
+
+      /* ============================================================
+         10. ГЛАВНОЕ ОБНОВЛЕНИЕ
+         ============================================================ */
+      function update() {
+        const t = TEXTS[state.lang];
+        const value = inputEl.value;
+
+        charCountEl.textContent = t.chars.replace('{n}', value.length);
+
+        let res, sum, chips;
+
+        if (state.direction === 'encrypt') {
+          const out = encryptText(value, state.lang, state.mode, state.key);
+          res = out.result;
+          sum = out.sum;
+          chips = out.chips;
+        } else {
+          const out = decryptText(value, state.lang, state.mode, state.key);
+          res = out.result;
+          sum = out.sum;
+          chips = out.chips;
+        }
+
+        state.result = res;
+        state.chips = chips;
+
+        if (res) {
+          resultEl.textContent = res;
+          resultEl.classList.remove('empty');
+        } else {
+          resultEl.textContent = t.emptyResult;
+          resultEl.classList.add('empty');
+        }
+
+        sumBadgeEl.textContent = t.sumBadge.replace('{n}', sum);
+
+        renderChips(chips);
+      }
+
+      /* ============================================================
+         11. ПЕРЕКЛЮЧАТЕЛИ
+         ============================================================ */
+      function syncSegmented(container, attr, value) {
+        const buttons = container.querySelectorAll('button');
+        for (let i = 0; i < buttons.length; i++) {
+          buttons[i].classList.toggle('active', buttons[i].dataset[attr] === value);
+        }
+      }
+
+      function setLang(lang) {
+        if (state.lang === lang) return;
+        state.lang = lang;
+        syncSegmented(langSeg, 'lang', lang);
+        renderKeyTable();
+        applyStaticTexts();
+        update();
+      }
+
+      function setMode(mode) {
+        if (state.mode === mode) return;
+        state.mode = mode;
+        syncSegmented(modeSeg, 'mode', mode);
+        appEl.classList.toggle('pro', mode === 'pro');
+        keyPanel.classList.toggle('open', mode === 'pro');
+        update();
+      }
+
+      function setDirection(dir) {
+        if (state.direction === dir) return;
+        state.direction = dir;
+        syncSegmented(dirSeg, 'dir', dir);
+        applyStaticTexts();
+        update();
+      }
+
+      /* ============================================================
+         12. ОБРАБОТЧИКИ СОБЫТИЙ
+         ============================================================ */
+      langSeg.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        vibrate(8);
+        setLang(btn.dataset.lang);
+      });
+
+      modeSeg.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        vibrate(8);
+        setMode(btn.dataset.mode);
+      });
+
+      dirSeg.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        vibrate(8);
+        setDirection(btn.dataset.dir);
+      });
+
+      swapBtn.addEventListener('click', function () {
+        vibrate(12);
+        const res = state.result;
+        if (res) {
+          inputEl.value = res;
+        }
+        const newDir = (state.direction === 'encrypt') ? 'decrypt' : 'encrypt';
+        state.direction = newDir;
+        syncSegmented(dirSeg, 'dir', newDir);
+        applyStaticTexts();
+        update();
+      });
+
+      keyInputEl.addEventListener('input', function () {
+        state.key = keyInputEl.value;
+        update();
+      });
+
+      randomKeyBtn.addEventListener('click', function () {
+        const list = RANDOM_KEYS[state.lang];
+        const k = list[Math.floor(Math.random() * list.length)];
+        keyInputEl.value = k;
+        state.key = k;
+        vibrate(10);
+        update();
+      });
+
+      toggleKeyVis.addEventListener('click', function () {
+        const isPassword = keyInputEl.type === 'password';
+        keyInputEl.type = isPassword ? 'text' : 'password';
+        toggleKeyVis.classList.toggle('active', !isPassword);
+        vibrate(8);
+      });
+
+      inputEl.addEventListener('input', function () {
+        update();
+      });
+
+      pasteBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function (txt) {
+            if (typeof txt === 'string') {
+              inputEl.value = txt;
+              update();
+              vibrate(10);
+            }
+          }).catch(function () {
+            inputEl.focus();
+          });
+        } else {
+          inputEl.focus();
+        }
+      });
+
+      clearBtn.addEventListener('click', function () {
+        inputEl.value = '';
+        state.result = '';
+        vibrate(8);
+        update();
+        inputEl.focus();
+      });
+
+      let copyTimer = null;
+      copyBtn.addEventListener('click', function () {
+        const txt = state.result;
+        if (!txt) return;
+
+        const t = TEXTS[state.lang];
+
+        function showDone() {
+          copyBtn.textContent = t.copied;
+          copyBtn.classList.add('done');
+          vibrate(12);
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () {
+            copyBtn.textContent = t.copy;
+            copyBtn.classList.remove('done');
+          }, 1400);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(showDone).catch(function () {
+            fallbackCopy(txt, showDone);
+          });
+        } else {
+          fallbackCopy(txt, showDone);
+        }
+      });
+
+      function fallbackCopy(text, onSuccess) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok && onSuccess) onSuccess();
+        } catch (e) {
+          /* ignore */
+        }
+      }
+
+      helpBtn.addEventListener('click', function () {
+        const willOpen = !helpDrawer.classList.contains('open');
+        helpDrawer.classList.toggle('open', willOpen);
+        helpBtn.classList.toggle('active', willOpen);
+        vibrate(8);
+      });
+
+      keyTableToggle.addEventListener('click', function () {
+        keyTableSection.classList.toggle('open');
+        vibrate(8);
+      });
+
+      /* ============================================================
+         13. ИНИЦИАЛИЗАЦИЯ
+         ============================================================ */
+      function init() {
+        renderKeyTable();
+        applyStaticTexts();
+        update();
+      }
+
+      init();
+
+    })();
+  </script>
+</body>
+</html>
    
