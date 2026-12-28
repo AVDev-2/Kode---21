@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
 <meta name="theme-color" content="#050914">
-<title>Код 21</title>
+<title>Код 21 Ultra</title>
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -79,6 +79,14 @@ textarea:focus{border-color:rgba(var(--ar),.65);background:rgba(255,255,255,.05)
 .bt2.pr{background:rgba(var(--ar),.95);border-color:transparent;color:var(--oa);box-shadow:0 8px 24px rgba(var(--ar),.32)}
 .bt2.pr:hover{background:rgba(var(--ar),1)}
 .bt2.pr.dn{background:rgba(16,185,129,.95);color:#04120a;box-shadow:0 8px 24px rgba(16,185,129,.45)}
+.sec{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.22);border-radius:22px;padding:0 16px;display:flex;flex-direction:column;gap:10px;max-height:0;opacity:0;overflow:hidden;border-width:0;transition:max-height .45s,opacity .3s,padding .3s,border-width .3s}
+.app.pro .sec{max-height:640px;opacity:1;padding:14px 16px;border-width:1px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sec-t{font-size:13px;font-weight:800;color:#cfe8dc}
+.sec-badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.22);border:1px solid rgba(16,185,129,.45);color:#7ee7c0;letter-spacing:.3px}
+.sec-list{display:flex;flex-direction:column;gap:6px}
+.sec-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#b9d8c8}
+.sec-item .ok{color:#10b981;font-weight:800;font-size:14px;flex:0 0 auto}
 .ch{display:flex;flex-wrap:wrap;gap:8px;max-height:250px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(var(--ar),.4) transparent}
 .ch::-webkit-scrollbar{width:6px}
 .ch::-webkit-scrollbar-thumb{background:rgba(var(--ar),.4);border-radius:99px}
@@ -106,8 +114,7 @@ textarea:focus{border-color:rgba(var(--ar),.65);background:rgba(255,255,255,.05)
 .kc .kc2{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--m)}
 @media(max-width:520px){body{padding:14px 10px 32px}.app{padding:18px;border-radius:26px;gap:14px}.logo{width:44px;height:44px;border-radius:14px;font-size:16px}.bt h1{font-size:18px}.sub{font-size:11px}.sg button{padding:9px 10px;font-size:12px}.kt{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}.kc{padding:7px 2px}.kc .kl2{font-size:14px}.rbody{font-size:14px}}
 </style>
-</head>
-<body>
+</head><body>
 <div class="bg"></div>
 <div class="blob b1"></div>
 <div class="blob b2"></div>
@@ -115,168 +122,8 @@ textarea:focus{border-color:rgba(var(--ar),.65);background:rgba(255,255,255,.05)
 <header class="hdr">
 <div class="brand">
 <div class="logo">21</div>
-<div class="bt"><h1>Код 21</h1><p class="sub" id="sub">Авторский шифр · N = 3Q + R</p></div>
+<div class="bt"><h1>Код 21 Ultra</h1><p class="sub" id="sub">Авторский шифр · N = 3Q + R · Ultra</p></div>
 </div>
 <button class="ib" id="hb" title="Справка" aria-label="Справка">?</button>
 </header>
-<div class="dr" id="hd">
-<div class="dri"><div class="drc" id="hbody"></div></div>
-</div>
-<div class="ct">
-<div class="sg" id="ls"><button data-l="ru" class="on">RU</button><button data-l="en">EN</button></div>
-<div class="sg" id="ms"><button data-m="classic" class="on">Код 21</button><button data-m="pro">Код 21 Pro ⚡</button></div>
-</div>
-<div class="kp" id="kp">
-<div class="kpi"><div class="kpc">
-<label class="kl" id="kl" for="ki">Секретный ключ</label>
-<div class="kr">
-<input type="text" id="ki" autocomplete="off" spellcheck="false" placeholder="Например: МАРС">
-<button class="ib" id="rk" title="Случайный ключ" aria-label="Случайный ключ">🎲</button>
-<button class="ib" id="tv" title="Показать / скрыть" aria-label="Показать / скрыть">👁️</button>
-</div>
-</div></div>
-</div>
-<div class="dr2">
-<div class="sg" id="ds"><button data-d="encrypt" class="on" id="eb">Зашифровать</button><button data-d="decrypt" id="db">Расшифровать</button></div>
-<button class="ib sw" id="sw" title="Поменять" aria-label="Поменять">⇅</button>
-</div>
-<div class="fw">
-<textarea id="in" spellcheck="false" autocomplete="off" placeholder="Введите текст…"></textarea>
-<span class="cc" id="cc">0 симв.</span>
-<button class="pb" id="pst">📋 Вставить</button>
-</div>
-<div class="rb">
-<div class="rh"><span class="rl" id="rl2">Результат</span><span class="bd" id="sb">Сумма целых: 0</span></div>
-<div class="rbody em" id="rs">Здесь появится результат…</div>
-<div class="ra">
-<button class="bt2" id="cl">Очистить</button>
-<button class="bt2 pr" id="cp2">Копировать</button>
-</div>
-</div>
-<div class="ch" id="ch"></div>
-<div class="kts" id="kts">
-<button class="ktt" id="ktt"><span>Таблица-ключ</span><span class="cv">▾</span></button>
-<div class="ktw"><div class="kti"><div class="kt" id="kt"></div></div></div>
-</div>
-</main>
-<script>
-(function(){
-'use strict';
-const A={ru:'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',en:'ABCDEFGHIJKLMNOPQRSTUVWXYZ'};
-const RK={ru:['МАРС','КОСМОС','ТИТАН','ВЕТЕР','ОКЕАН','ЗВЕЗДА'],en:['MARS','COSMOS','TITAN','OCEAN','PHOENIX','ORBIT']};
-const T={
-ru:{sub:'Авторский шифр · N = 3Q + R',hb:'<h3>Как работает «Код 21»</h3><p><b>Код 21</b> — авторский шифр, где каждая буква превращается в пару <b>H.R</b>.</p><p>Формула: <code>N = 3Q + R</code>. <b>Q</b> — целое частное N/3, <b>R</b> — остаток (0–2), <b>H = Q + R</b>. Код буквы — <code>H.R</code>.</p><p>Название «Код 21» — из первого примера: сумма голов <b>9+7+5=21</b>.</p><p><b>Pro ⚡</b> — полиалфавитный сдвиг: буквы ключа дают числовые сдвиги, прибавляемые к номерам букв по кругу алфавита.</p>',kl:'Секретный ключ',kp:'Например: МАРС',rk:'Случайный ключ',tv:'Показать / скрыть',en:'Зашифровать',de:'Расшифровать',sw:'Поменять',ipe:'Введите текст…',ipd:'Вставьте шифр: 1.1 — 1.0',pst:'📋 Вставить',ch:'{n} симв.',rl:'Результат',sb:'Сумма целых: {n}',er:'Здесь появится результат…',cl:'Очистить',cp:'Копировать',dn:'Готово! ✓',kt:'Таблица-ключ'},
-en:{sub:'Custom cipher · N = 3Q + R',hb:'<h3>How “Code 21” works</h3><p><b>Code 21</b> — each letter becomes a pair <b>H.R</b>.</p><p>Formula: <code>N = 3Q + R</code>. <b>Q</b> = N/3, <b>R</b> = remainder (0–2), <b>H = Q + R</b>. Code = <code>H.R</code>.</p><p>Name from first example: sum of heads <b>9+7+5=21</b>.</p><p><b>Pro ⚡</b> — polyalphabetic shift: key letters become numeric shifts added around the alphabet.</p>',kl:'Secret key',kp:'For example: MARS',rk:'Random key',tv:'Show / hide',en:'Encrypt',de:'Decrypt',sw:'Swap',ipe:'Enter text…',ipd:'Paste cipher: 1.1 — 1.0',pst:'📋 Paste',ch:'{n} chars',rl:'Result',sb:'Sum of heads: {n}',er:'Result appears here…',cl:'Clear',cp:'Copy',dn:'Done! ✓',kt:'Key table'}};
-const S={lang:'ru',mode:'classic',dir:'encrypt',key:'',res:'',chips:[]};
-const $=id=>document.getElementById(id);
-const app=$('app'),sub=$('sub'),hb=$('hb'),hd=$('hd'),hbody=$('hbody'),ls=$('ls'),ms=$('ms'),ds=$('ds'),kp=$('kp'),kl=$('kl'),ki=$('ki'),rk=$('rk'),tv=$('tv'),sw=$('sw'),eb=$('eb'),db=$('db'),inp=$('in'),cc=$('cc'),pst=$('pst'),rl2=$('rl2'),sb=$('sb'),rs=$('rs'),cl=$('cl'),cp2=$('cp2'),ch=$('ch'),kts=$('kts'),ktt=$('ktt'),kt=$('kt');
-function vib(ms){if(navigator.vibrate){try{navigator.vibrate(ms)}catch(e){}}}
-function encNum(N){const Q=Math.floor(N/3),R=N%3,H=Q+R;return{Q,R,H,code:H+'.'+R}}
-function getShifts(key,lang){const a=A[lang],s=[];if(!key)return s;const u=String(key).toUpperCase();for(let i=0;i<u.length;i++){const idx=a.indexOf(u[i]);if(idx>=0)s.push(idx+1)}return s}
-function enc(text){
- const a=A[S.lang],M=a.length,sh=getShifts(S.key,S.lang),use=S.mode==='pro'&&sh.length>0;
- let ki=0,sum=0,chips=[],out=[];
- const words=text.split(/\s+/).filter(w=>w.length>0);
- for(const w of words){const codes=[];
-  for(const ch0 of w){const u=ch0.toUpperCase(),idx=a.indexOf(u);if(idx<0)continue;
-   const oN=idx+1;let N=oN,K=0;
-   if(use){K=sh[ki%sh.length];N=((oN+K-1)%M)+1}
-   const e=encNum(N);codes.push(e.code);sum+=e.H;
-   chips.push({dir:'enc',letter:u,oN:oN,K:K,N:N,H:e.H,R:e.R,pro:use});
-   ki++;
-  }
-  if(codes.length)out.push(codes.join(' — '));
- }
- return{res:out.join(' / '),sum:sum,chips:chips};
-}
-function dec(text){
- const a=A[S.lang],M=a.length,sh=getShifts(S.key,S.lang),use=S.mode==='pro'&&sh.length>0;
- let ki=0,sum=0,chips=[],out=[];
- const words=text.split('/').map(w=>w.trim()).filter(w=>w.length>0);
- for(const w of words){
-  const toks=w.split(/[\s—-]+/).filter(t=>t.length>0);let ow='';
-  for(const tok of toks){const m=tok.match(/^(\d+)\.(\d+)$/);if(!m)continue;
-   const H=parseInt(m[1],10),R=parseInt(m[2],10);
-   if(isNaN(H)||isNaN(R)||R<0||R>2)continue;
-   const sN=(H-R)*3+R;if(sN<1||sN>M)continue;
-   let N=sN,K=0;
-   if(use){K=sh[ki%sh.length];N=((sN-K-1+M*10)%M)+1}
-   ow+=a[N-1];sum+=H;
-   chips.push({dir:'dec',letter:a[N-1],sN:sN,K:K,N:N,H:H,R:R,pro:use});
-   ki++;
-  }
-  if(ow.length)out.push(ow);
- }
- return{res:out.join(' '),sum:sum,chips:chips};
-}
-function renderChips(chips){
- ch.innerHTML='';if(!chips||!chips.length)return;
- const lim=Math.min(chips.length,160),frag=document.createDocumentFragment();
- for(let i=0;i<lim;i++){const c=chips[i],el=document.createElement('span');el.className='cp';el.style.animationDelay=Math.min(i*22,420)+'ms';
-  if(c.dir==='enc'){
-   if(c.pro)el.innerHTML='<b class="cl">'+c.letter+'</b><span class="cm">('+c.oN+'+'+c.K+'→'+c.N+')</span><span class="ca">→</span><b class="cc2">'+c.H+'.'+c.R+'</b>';
-   else el.innerHTML='<b class="cl">'+c.letter+'</b><span class="cm">('+c.oN+')</span><span class="ca">→</span><b class="cc2">'+c.H+'.'+c.R+'</b>';
-  }else{
-   if(c.pro)el.innerHTML='<b class="cc2">'+c.H+'.'+c.R+'</b><span class="ca">→</span><b class="cl">'+c.letter+'</b><span class="cm">('+c.sN+'-'+c.K+'→'+c.N+')</span>';
-   else el.innerHTML='<b class="cc2">'+c.H+'.'+c.R+'</b><span class="ca">→</span><b class="cl">'+c.letter+'</b><span class="cm">('+c.N+')</span>';
-  }
-  frag.appendChild(el);
- }
- if(chips.length>lim){const m=document.createElement('span');m.className='cp';m.style.animationDelay='420ms';m.innerHTML='<span class="cm">+'+(chips.length-lim)+'…</span>';frag.appendChild(m)}
- ch.appendChild(frag);
-}
-function renderTable(){
- const a=A[S.lang];kt.innerHTML='';const frag=document.createDocumentFragment();
- for(let i=0;i<a.length;i++){const e=encNum(i+1),c=document.createElement('div');c.className='kc';
-  c.innerHTML='<span class="kl2">'+a[i]+'</span><span class="kc2">'+e.code+'</span>';frag.appendChild(c)}
- kt.appendChild(frag);
-}
-function applyTexts(){
- const t=T[S.lang];document.documentElement.lang=S.lang;
- sub.textContent=t.sub;hb.title=t.hb;hb.setAttribute('aria-label',t.hb);hbody.innerHTML=t.hb;
- kl.textContent=t.kl;ki.placeholder=t.kp;rk.title=t.rk;rk.setAttribute('aria-label',t.rk);tv.title=t.tv;tv.setAttribute('aria-label',t.tv);
- eb.textContent=t.en;db.textContent=t.de;sw.title=t.sw;sw.setAttribute('aria-label',t.sw);
- inp.placeholder=S.dir==='encrypt'?t.ipe:t.ipd;
- pst.textContent=t.pst;rl2.textContent=t.rl;cl.textContent=t.cl;cp2.textContent=t.cp;
- ktt.firstElementChild.textContent=t.kt;
-}
-function update(){
- const t=T[S.lang],v=inp.value;
- cc.textContent=t.ch.replace('{n}',v.length);
- const o=S.dir==='encrypt'?enc(v):dec(v);
- S.res=o.res;S.chips=o.chips;
- if(o.res){rs.textContent=o.res;rs.classList.remove('em')}else{rs.textContent=t.er;rs.classList.add('em')}
- sb.textContent=t.sb.replace('{n}',o.sum);
- renderChips(o.chips);
-}
-function sync(cont,attr,val){cont.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset[attr]===val))}
-function setLang(l){if(S.lang===l)return;S.lang=l;sync(ls,'l',l);renderTable();applyTexts();update()}
-function setMode(m){if(S.mode===m)return;S.mode=m;sync(ms,'m',m);app.classList.toggle('pro',m==='pro');kp.classList.toggle('open',m==='pro');update()}
-function setDir(d){if(S.dir===d)return;S.dir=d;sync(ds,'d',d);applyTexts();update()}
-ls.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vib(8);setLang(b.dataset.l)});
-ms.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vib(8);setMode(b.dataset.m)});
-ds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vib(8);setDir(b.dataset.d)});
-sw.addEventListener('click',()=>{vib(12);if(S.res)inp.value=S.res;const nd=S.dir==='encrypt'?'decrypt':'encrypt';S.dir=nd;sync(ds,'d',nd);applyTexts();update()});
-ki.addEventListener('input',()=>{S.key=ki.value;update()});
-rk.addEventListener('click',()=>{const l=RK[S.lang],k=l[Math.floor(Math.random()*l.length)];ki.value=k;S.key=k;vib(10);update()});
-tv.addEventListener('click',()=>{const p=ki.type==='password';ki.type=p?'text':'password';tv.classList.toggle('on',!p);vib(8)});
-inp.addEventListener('input',update);
-pst.addEventListener('click',()=>{
- if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{if(typeof t==='string'){inp.value=t;update();vib(10)}}).catch(()=>inp.focus())}
- else inp.focus();
-});
-cl.addEventListener('click',()=>{inp.value='';S.res='';vib(8);update();inp.focus()});let ct=null;
-cp2.addEventListener('click',()=>{
- if(!S.res)return;const t=T[S.lang];
- function done(){cp2.textContent=t.dn;cp2.classList.add('dn');vib(12);if(ct)clearTimeout(ct);ct=setTimeout(()=>{cp2.textContent=t.cp;cp2.classList.remove('dn')},1400)}
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(S.res).then(done).catch(()=>fb(S.res,done))}
- else fb(S.res,done);
-});
-function fb(txt,cb){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);if(ok&&cb)cb()}catch(e){}}
-hb.addEventListener('click',()=>{const o=!hd.classList.contains('open');hd.classList.toggle('open',o);hb.classList.toggle('on',o);vib(8)});
-ktt.addEventListener('click',()=>{kts.classList.toggle('open');vib(8)});
-renderTable();applyTexts();update();
-})();
-</script>
-</body>
-</html>
+<div class="dr" id="hd"><div class="
